@@ -142,8 +142,8 @@ class AbstractWaiterHook:
     def __call__(self, status, response, num_attempts, **kwargs):  # noqa: D417
         """
         Args:
-            * 'state': the current state of the waiter. One of 'waiting', 'success',
-            'failure', 'error' or 'timeout'.
+            * 'status': the current state of the waiter. One of 'waiting', 'success',
+            'failure', 'error', or 'timeout'.
             * 'response': the boto3 response from the last invocation of our waiter's
             operation
             * 'num_attempts': the current iteration number
@@ -165,10 +165,6 @@ class AbstractWaiterHook:
 
         """
         self.setup(status, response, num_attempts, **kwargs)
-        if status == "waiting":
-            self.waiting(status, response, num_attempts, **kwargs)
-        elif status == "success":
-            self.success(status, response, num_attempts, **kwargs)
-        elif status in {"failure", "error", "timeout"}:
-            self.failure(status, response, num_attempts, **kwargs)
+        # This will throw AttributeError if the status is not a valid method name.
+        getattr(self, status)(status, response, num_attempts, **kwargs)
         self.cleanup(status, response, num_attempts, **kwargs)
